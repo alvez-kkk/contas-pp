@@ -2,207 +2,912 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:light}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Conta Caixa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f3f5f7;--card:#fff;--ink:#17202a;--mut:#5d6b79;--ac:#16655a;--ac2:#e6f1ee;--line:#dde3e8;--neg:#b3261e;--pos:#0b7a3b;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#11161b;--card:#1a222a;--ink:#e7edf2;--mut:#9aa9b6;--ac:#63c7b4;--ac2:#1f3330;--line:#2d3944;--neg:#f28b82;--pos:#7bd99a;color-scheme:dark}}
+/* Layout: faixa de saldo; divisão por dependente em cartões; abas para lançamentos e parcelas da dívida. */
+:root{
+  --bg:#EEF2F4;
+  --surface:#FFFFFF;
+  --surface-2:#E4EAEE;
+  --ink:#13222B;
+  --ink-2:#51636E;
+  --line:#D2DBE0;
+  --accent:#0B6477;
+  --accent-ink:#FFFFFF;
+  --good:#1E7A4D;
+  --warn:#A8620A;
+  --bad:#B3261E;
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E161B;--surface:#152028;--surface-2:#1E2D37;--ink:#E6EEF2;--ink-2:#9DB0BB;--line:#283944;
+    --accent:#4FB8CC;--accent-ink:#06222A;--good:#5CC48A;--warn:#E0A44A;--bad:#F08A82;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E161B;--surface:#152028;--surface-2:#1E2D37;--ink:#E6EEF2;--ink-2:#9DB0BB;--line:#283944;
+  --accent:#4FB8CC;--accent-ink:#06222A;--good:#5CC48A;--warn:#E0A44A;--bad:#F08A82;color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Arial,Helvetica,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:46rem;margin:auto;padding:1rem}
-h1{margin:0;font-size:1.5rem;color:var(--ac)}h2{font-size:1rem;margin:1.4rem 0 .5rem;color:var(--ac)}
-.m{color:var(--mut);font-size:.82rem}
-.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.5rem;margin-top:.7rem}
-.k{background:var(--ac2);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .7rem}
-.k small{display:block;color:var(--mut);font-size:.75rem}.k b{font-size:1.15rem;color:var(--ac)}
-.k.big b{font-size:1.5rem}
-.tabs{display:flex;gap:.4rem;margin:1.2rem 0 .5rem;flex-wrap:wrap}
-button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:.4rem;padding:.5rem .6rem;min-width:0}
-button{cursor:pointer}button.on,button.p{background:var(--ac);color:var(--card);border-color:var(--ac);font-weight:700}
-.c{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.4rem .7rem}
-.r{display:flex;justify-content:space-between;gap:.6rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
-.r:last-child{border-bottom:0}.r span:last-child{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.t{font-weight:700}.neg{color:var(--neg)}.pos{color:var(--pos)}
-.bar{height:.5rem;border-radius:.25rem;margin-top:.2rem}
-form{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.w{grid-column:1/-1}
-.ok{color:var(--pos);font-size:.8rem}.bad{color:var(--neg);font-size:.8rem;font-weight:700}
-.li{padding:.6rem 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
-.li button{padding:.15rem .55rem;font-size:.8rem;margin:.3rem .3rem 0 0}
-.x{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.82rem}
-th,td{padding:.35rem .4rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:700}
-.row2{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}.row2>*{flex:1 1 9rem}
+body{
+  background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);margin:0;
+  padding-block:24px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1140px;margin:0 auto;display:grid;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font:700 1.7rem/1.1 var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--ink-2);margin:4px 0 0;font-size:.9rem}
+h2{font:600 .78rem/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);margin:0}
+.h2row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btn{font:500 .9rem var(--f-body);border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:38px}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 10px;min-height:30px;font-size:.82rem}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.banner{border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:.88rem;background:var(--surface)}
+
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px 32px}
+.saldo-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);font-weight:600}
+.saldo{font:700 clamp(2.1rem,6.5vw,3.5rem)/1.05 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:6px 0 16px;overflow-wrap:anywhere}
+.track{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.fill.warn{background:var(--warn)}.fill.bad{background:var(--bad)}
+.cap{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:.85rem;color:var(--ink-2)}
+.cap strong{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+.stats{display:grid;gap:12px;align-content:center;margin:0}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;min-width:0}
+.stat:last-child{border-bottom:0;padding-bottom:0}
+.stat dt{color:var(--ink-2);font-size:.85rem}
+.stat dd{margin:0;font:500 1.05rem var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+
+/* dependentes */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.dcard{display:grid;gap:8px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;min-width:0}
+.dcard:hover{border-color:var(--ink-2)}
+.dcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.d-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.d-name{font:600 1.05rem var(--f-display);overflow-wrap:anywhere}
+.d-pct{font:500 .82rem var(--f-mono);color:var(--ink-2);border:1px solid var(--line);border-radius:4px;padding:0 6px;white-space:nowrap}
+.d-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);font-weight:600;margin-top:2px}
+.d-livre{font:700 1.7rem/1.1 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow-wrap:anywhere}
+.d-livre.neg{color:var(--bad)}
+.d-lines{display:grid;gap:3px;margin-top:2px}
+.d-line{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;color:var(--ink-2)}
+.d-line .v{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.g-bar{display:block;height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.g-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.g-bar i.warn{background:var(--warn)}.g-bar i.bad{background:var(--bad)}
+.deps-total{margin:12px 0 0;font-size:.85rem;color:var(--ink-2);display:flex;gap:6px 18px;flex-wrap:wrap}
+.deps-total b{font:500 .85rem var(--f-mono);color:var(--ink)}
+.deps-total .bad{color:var(--bad)}
+.pct-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;margin-bottom:14px;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.pct-form[hidden]{display:none!important}
+.pct-form .row{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pct-sum{font-size:.85rem;color:var(--ink-2);margin-right:auto}
+.pct-sum b{font-family:var(--f-mono);font-weight:500;color:var(--ink)}
+
+/* abas */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{font:500 .95rem var(--f-body);color:var(--ink-2);background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab:hover{color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"list form" "list sums";gap:16px;align-items:start}
+.a-form{grid-area:form}.a-list{grid-area:list}.a-sums{grid-area:sums}
+
+form.lf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f{display:grid;gap:4px;min-width:0}
+.f.full{grid-column:1/-1}
+.f[hidden]{display:none!important}
+label,.lbl{font-size:.8rem;color:var(--ink-2);font-weight:500}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:38px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:64px}
+input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.8}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg label{position:relative;margin:0}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;min-height:0}
+.seg span{display:block;text-align:center;padding:8px;font-size:.9rem;color:var(--ink);background:var(--bg)}
+.seg input:checked + span{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:-2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.readonly{color:var(--ink-2);font-size:.9rem;margin:0}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.filters .q{grid-column:1/-1}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--ink-2);font-size:.85rem;margin:4px 0 8px}
+.meta strong{color:var(--ink);font-family:var(--f-mono);font-weight:500}
+.lhead,.lrow{display:grid;grid-template-columns:2.4rem 5.8rem minmax(0,1fr) 9rem 8.6rem 7.4rem;gap:4px 12px;align-items:start}
+.lhead{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);font-weight:600;padding:8px 4px;border-bottom:1px solid var(--line)}
+.lrow{padding:12px 4px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.c-n{font:400 .85rem var(--f-mono);color:var(--ink-2);padding-top:2px}
+.c-date{font:400 .88rem var(--f-mono);padding-top:2px}
+.c-who{min-width:0}
+.who{font-weight:600;overflow-wrap:anywhere}
+.desc{color:var(--ink-2);font-size:.88rem;overflow-wrap:anywhere}
+.muted{color:var(--ink-2);font-weight:400;font-size:.85rem}
+.c-forma{font-size:.85rem;color:var(--ink-2);overflow-wrap:anywhere}
+.c-val{font:500 .95rem var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.c-val.in{color:var(--good)}
+.c-act{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.tag.p{color:var(--accent);border-color:var(--accent)}
+.empty{padding:28px 8px;text-align:center;color:var(--ink-2)}
+.empty strong{display:block;color:var(--ink);font-family:var(--f-display);font-size:1.1rem;margin-bottom:4px}
+
+.group{display:grid;gap:12px;margin:12px 0 0;padding:0;list-style:none}
+.g-top{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;min-width:0}
+.g-name{overflow-wrap:anywhere;min-width:0}
+.g-val{font:500 .88rem var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-bar.t{margin-top:5px}
+.g-pct{color:var(--ink-2);font-size:.78rem;margin-top:3px}
+.note{color:var(--ink-2);font-size:.82rem;margin:0}
+
+/* parcelas */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
+.kpi{display:grid;gap:2px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-width:0}
+.kpi dt{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);font-weight:600}
+.kpi dd{margin:0;font:500 1.1rem var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tscroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);padding:8px 12px;font-weight:600}
+td{padding:8px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.num,th.num{text-align:right}
+td.mono{font-family:var(--f-mono)}
+.chip{display:inline-block;font-size:.76rem;font-weight:600;border-radius:99px;padding:1px 10px;border:1px solid var(--line);color:var(--ink-2)}
+.chip.ok{color:var(--good);border-color:var(--good)}
+.bulkbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;display:grid;gap:12px}
+.bulkbox p{margin:0;font-size:.9rem}
+.bulkbox .f{max-width:220px}
+
+.toast{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;pointer-events:none;
+  padding:0 max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.toast div{background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;max-width:100%}
+.toast div.on{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"form" "list" "sums"}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .lhead{display:none}
+  .lrow{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"n date val" "who who who" "forma forma act"}
+  .c-n{grid-area:n}.c-date{grid-area:date}.c-who{grid-area:who}.c-forma{grid-area:forma;align-self:center}.c-val{grid-area:val}.c-act{grid-area:act}
+  .c-n:empty{display:none}
+  form.lf{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.fill,.toast div{transition:none}}
 </style>
 </head>
 <body>
-<main>
-<h1>Conta Caixa</h1>
-<div class="m">Controle de entradas e saídas, com divisão por pessoa e parcelas da dívida.</div>
-<div class="g4" id="k1"></div>
-<div class="g4" id="k2"></div>
-<div class="tabs" role="tablist">
-<button id="t0">Resumo</button><button id="t1">Lançamentos</button><button id="t2">Parcelas da dívida</button>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Conta Caixa</h1>
+      <p class="sub">Controle de gastos com divisão por dependente e parcelas da dívida</p>
+    </div>
+    <button class="btn" id="btn-export" type="button" hidden>Exportar CSV</button>
+  </header>
+
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="hero" aria-label="Resumo da conta">
+    <div>
+      <div class="saldo-label">Saldo restante</div>
+      <div class="saldo" id="saldo">R$ 0,00</div>
+      <div class="track" role="progressbar" aria-label="Percentual utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+      <div class="cap"><span><strong id="pct">—</strong> do valor recebido já utilizado</span><span id="cap-r"></span></div>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>Valor recebido</dt><dd id="s-ent">R$ 0,00</dd></div>
+      <div class="stat"><dt>Total gasto</dt><dd id="s-sai">R$ 0,00</dd></div>
+      <div class="stat"><dt>Parcelas reservadas</dt><dd id="s-res">R$ 0,00</dd></div>
+      <div class="stat"><dt>Saldo livre após parcelas</dt><dd id="s-livre">R$ 0,00</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel" aria-labelledby="h-deps">
+    <div class="h2row">
+      <h2 id="h-deps">Divisão por dependente</h2>
+      <button class="btn sm" id="btn-pct" type="button" hidden>Ajustar percentuais</button>
+    </div>
+    <form class="pct-form" id="pct-form" hidden autocomplete="off"></form>
+    <div class="cards" id="cards"></div>
+    <p class="deps-total" id="deps-total"></p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" id="tab-b-lanc" aria-controls="tab-lanc" aria-selected="true" type="button" data-tab="lanc">Lançamentos</button>
+    <button class="tab" role="tab" id="tab-b-parc" aria-controls="tab-parc" aria-selected="false" type="button" data-tab="parc">Parcelas da dívida</button>
+  </div>
+
+  <div id="tab-lanc" role="tabpanel" aria-labelledby="tab-b-lanc">
+    <div class="grid">
+      <section class="panel a-form" aria-labelledby="h-form">
+        <div class="h2row"><h2 id="h-form">Novo lançamento</h2></div>
+        <p class="readonly" id="ro" hidden>Você pode ver os lançamentos, mas não tem permissão para alterá-los.</p>
+        <form class="lf" id="form" autocomplete="off">
+          <div class="f full">
+            <span class="lbl" id="l-tipo">Tipo</span>
+            <div class="seg" role="radiogroup" aria-labelledby="l-tipo">
+              <label><input type="radio" name="tipo" value="saida" checked><span>Saída</span></label>
+              <label><input type="radio" name="tipo" value="entrada"><span>Entrada</span></label>
+            </div>
+          </div>
+          <div class="f full" id="w-benef-sel"><label for="f-benef-sel" id="l-benef-sel">Beneficiário</label><select id="f-benef-sel"></select></div>
+          <div class="f"><label for="f-date">Data</label><input id="f-date" type="date" required></div>
+          <div class="f"><label for="f-valor">Valor (R$)</label><input id="f-valor" type="text" inputmode="decimal" placeholder="0,00" required></div>
+          <div class="f full" id="w-parc" hidden><label for="f-parc">Parcela da dívida (opcional)</label><select id="f-parc"></select></div>
+          <div class="f full"><label for="f-forma">Forma de pagamento</label><input id="f-forma" list="dl-forma" type="text" placeholder="Pix, boleto, cartão…"></div>
+          <div class="f full"><label for="f-desc">Descrição</label><textarea id="f-desc" placeholder="O que foi pago"></textarea></div>
+          <div class="f full actions">
+            <button class="btn primary" id="btn-save" type="submit">Adicionar lançamento</button>
+            <button class="btn" id="btn-cancel" type="button" hidden>Cancelar edição</button>
+          </div>
+        </form>
+        <datalist id="dl-forma"></datalist>
+      </section>
+
+      <section class="panel a-list" aria-labelledby="h-list">
+        <div class="h2row"><h2 id="h-list">Lançamentos</h2></div>
+        <div class="filters">
+          <input class="q" id="q" type="search" placeholder="Buscar por descrição ou beneficiário" aria-label="Buscar lançamentos">
+          <select id="fb" aria-label="Filtrar por beneficiário"></select>
+          <select id="ff" aria-label="Filtrar por forma de pagamento"></select>
+          <input id="fd1" type="date" aria-label="Data inicial">
+          <input id="fd2" type="date" aria-label="Data final">
+        </div>
+        <div class="meta"><span id="meta-n"></span><span id="meta-v"></span></div>
+        <div class="lhead" aria-hidden="true"><span>Nº</span><span>Data</span><span>Beneficiário e descrição</span><span>Pagamento</span><span style="text-align:right">Valor</span><span></span></div>
+        <div id="list" role="list"><div class="empty"><strong>Carregando lançamentos</strong>Buscando os dados da conta.</div></div>
+      </section>
+
+      <section class="panel a-sums" aria-labelledby="h-forma">
+        <h2 id="h-forma">Por forma de pagamento</h2>
+        <ul class="group" id="g-forma"></ul>
+        <p class="note" style="margin-top:16px">Soma apenas as saídas. Os totais do topo vêm da lista de lançamentos.</p>
+      </section>
+    </div>
+  </div>
+
+  <div id="tab-parc" role="tabpanel" aria-labelledby="tab-b-parc" hidden>
+    <section class="panel" aria-labelledby="h-parc">
+      <div class="h2row"><h2 id="h-parc">Parcelamento da dívida na Receita Federal</h2><div class="actions" id="parc-actions"></div></div>
+      <div class="bulkbox" id="bulk" hidden></div>
+      <dl class="kpis" id="kpis"></dl>
+      <div class="tscroll">
+        <table>
+          <thead><tr><th>Parcela</th><th class="num">Valor previsto</th><th>Status</th><th>Data do pagamento</th><th class="num">Valor pago</th><th></th></tr></thead>
+          <tbody id="parc-body"></tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:12px">Uma parcela fica paga quando existe um lançamento ligado a ela. Para pagar, use Registrar pagamento ou escolha a parcela no formulário de lançamento.</p>
+    </section>
+  </div>
 </div>
-
-<section id="s0">
-<h2>Por pessoa</h2><div class="c" id="pp"></div>
-<h2>Por forma de pagamento (saídas)</h2><div class="c" id="pf"></div>
-<h2>Por mês</h2><div class="c" id="pm"></div>
-<div class="m" id="chk" style="margin-top:.6rem"></div>
-</section>
-
-<section id="s1" hidden>
-<h2 id="ft">Novo lançamento</h2>
-<form id="f" autocomplete="off">
-<select name="t" aria-label="Tipo"><option>Saída</option><option>Entrada</option></select>
-<input name="d" type="date" required aria-label="Data">
-<input name="v" type="number" step="0.01" min="0.01" required placeholder="Valor (R$)" aria-label="Valor">
-<input name="p" type="number" step="1" min="1" max="59" placeholder="Nº da parcela (opcional)" aria-label="Parcela">
-<input class="w" name="b" list="dl-b" required placeholder="Beneficiário" aria-label="Beneficiário">
-<input class="w" name="fp" list="dl-f" placeholder="Forma de pagamento" aria-label="Forma de pagamento">
-<input class="w" name="x" required placeholder="Descrição" aria-label="Descrição">
-<button class="p w" id="ok">Adicionar lançamento</button>
-<button type="button" class="w" id="cancel" hidden>Cancelar edição</button>
-<div class="w bad" id="msg"></div>
-</form>
-<datalist id="dl-b"></datalist><datalist id="dl-f"></datalist>
-<h2>Lançamentos</h2>
-<div class="row2"><input id="q" placeholder="Buscar por descrição ou pessoa"><select id="ft2"><option value="">Todos os tipos</option><option>Entrada</option><option>Saída</option></select></div>
-<div class="c" id="ls"></div>
-<div class="row2" style="margin-top:1rem"><button id="exp">Baixar CSV (cópia de segurança)</button><button id="rst">Restaurar dados originais</button></div>
-<p class="m">Os lançamentos ficam salvos só neste aparelho e navegador. Baixe o CSV de vez em quando para guardar uma cópia.</p>
-</section>
-
-<section id="s2" hidden>
-<div class="g4" id="pk"></div>
-<div class="c x" style="margin-top:.7rem"><table><thead><tr><th>Parcela</th><th>Previsto</th><th>Status</th><th>Data</th><th>Pago</th><th>Diferença</th></tr></thead><tbody id="pt"></tbody></table></div>
-</section>
-</main>
+<div class="toast" aria-live="polite"><div id="toast"></div></div>
 
 <script>
-const DATA=[{"id":1,"n":null,"d":"2026-10-06","t":"Entrada","b":"Valor recebido","x":"Valor inicial da conta caixa","fp":null,"p":null,"v":200000.0},{"id":2,"n":1,"d":"2026-10-06","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – 1ª parcela da junção da dívida de R$ 16.585,80 (59x de R$ 286,25)","fp":"Pagamento de conta/boleto","p":1,"v":4222.19},{"id":3,"n":2,"d":"2026-10-06","t":"Saída","b":"Gerenaldo (tio)","x":"Transferência para o tio","fp":"Pix","p":null,"v":3000.0},{"id":4,"n":3,"d":"2026-10-06","t":"Saída","b":"Gerenaldo (tio)","x":"Serviço de contabilidade Brasil","fp":"Pix","p":null,"v":300.0},{"id":5,"n":4,"d":"2026-10-06","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – 2026","fp":"Pix","p":null,"v":8662.32},{"id":6,"n":5,"d":"2026-10-06","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – 2026","fp":"Pix","p":null,"v":543.57},{"id":7,"n":6,"d":"2026-10-08","t":"Saída","b":"Barbara","x":"MATERIAL ELETRICO","fp":"Pix","p":null,"v":1391.02},{"id":8,"n":7,"d":"2026-10-08","t":"Saída","b":"Barbara","x":"ferrolho de janela","fp":"Cartão","p":null,"v":24.0},{"id":9,"n":15,"d":"2026-10-21","t":"Saída","b":"Barbara","x":"material eletrico","fp":"Pix","p":null,"v":486.55},{"id":10,"n":11,"d":"2026-10-27","t":"Saída","b":"Barbara","x":"Pagamento do eletricista: Fabio Araujo","fp":"Pix","p":null,"v":1200.0},{"id":11,"n":12,"d":"2026-10-31","t":"Saída","b":"Barbara","x":"Material para casa de vó, comprado em Contrumari","fp":"Pix","p":null,"v":162.0},{"id":12,"n":13,"d":"2026-10-31","t":"Saída","b":"Barbara","x":"material para casa de vó, Construmix","fp":"Pix","p":null,"v":116.5},{"id":13,"n":14,"d":"2026-10-31","t":"Saída","b":"Barbara","x":"material de construção construmari","fp":"Pix","p":null,"v":47.0},{"id":14,"n":10,"d":"2026-11-03","t":"Saída","b":"Barbara","x":"Material casa de vó. Loja Contrumari Pojuca","fp":"Pix","p":null,"v":657.0},{"id":15,"n":16,"d":"2026-11-03","t":"Saída","b":"Barbara","x":"material de construção Fabio Araujo Ferreira","fp":"Pix","p":null,"v":1400.0},{"id":16,"n":8,"d":"2026-11-07","t":"Saída","b":"Barbara","x":"Material para casa de dadinha: c1 porta, vanela, 2 fechadura de porta e ferolho. loja baratão da construção Catu","fp":"Pix","p":null,"v":1745.0},{"id":17,"n":9,"d":"2026-11-07","t":"Saída","b":"Barbara","x":"pagamento do pedreiro","fp":"Pix","p":null,"v":400.0},{"id":18,"n":18,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 3 de 59","fp":"Pagamento de conta/boleto","p":3,"v":286.25},{"id":19,"n":19,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 4 de 59","fp":"Pagamento de conta/boleto","p":4,"v":286.25},{"id":20,"n":20,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 5 de 59","fp":"Pagamento de conta/boleto","p":5,"v":286.25},{"id":21,"n":21,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 6 de 59","fp":"Pagamento de conta/boleto","p":6,"v":286.25},{"id":22,"n":22,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 7 de 59","fp":"Pagamento de conta/boleto","p":7,"v":286.25},{"id":23,"n":23,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 8 de 59","fp":"Pagamento de conta/boleto","p":8,"v":286.25},{"id":24,"n":24,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 9 de 59","fp":"Pagamento de conta/boleto","p":9,"v":286.25},{"id":25,"n":25,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 10 de 59","fp":"Pagamento de conta/boleto","p":10,"v":286.25},{"id":26,"n":26,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 11 de 59","fp":"Pagamento de conta/boleto","p":11,"v":286.25},{"id":27,"n":27,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 12 de 59","fp":"Pagamento de conta/boleto","p":12,"v":286.25},{"id":28,"n":28,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 13 de 59","fp":"Pagamento de conta/boleto","p":13,"v":286.25},{"id":29,"n":29,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 14 de 59","fp":"Pagamento de conta/boleto","p":14,"v":286.25},{"id":30,"n":30,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 15 de 59","fp":"Pagamento de conta/boleto","p":15,"v":286.25},{"id":31,"n":31,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 16 de 59","fp":"Pagamento de conta/boleto","p":16,"v":286.25},{"id":32,"n":32,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 17 de 59","fp":"Pagamento de conta/boleto","p":17,"v":286.25},{"id":33,"n":33,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 18 de 59","fp":"Pagamento de conta/boleto","p":18,"v":286.25},{"id":34,"n":34,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 19 de 59","fp":"Pagamento de conta/boleto","p":19,"v":286.25},{"id":35,"n":35,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 20 de 59","fp":"Pagamento de conta/boleto","p":20,"v":286.25},{"id":36,"n":36,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 21 de 59","fp":"Pagamento de conta/boleto","p":21,"v":286.25},{"id":37,"n":37,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 22 de 59","fp":"Pagamento de conta/boleto","p":22,"v":286.25},{"id":38,"n":38,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 23 de 59","fp":"Pagamento de conta/boleto","p":23,"v":286.25},{"id":39,"n":39,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 24 de 59","fp":"Pagamento de conta/boleto","p":24,"v":286.25},{"id":40,"n":40,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 25 de 59","fp":"Pagamento de conta/boleto","p":25,"v":286.25},{"id":41,"n":41,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 26 de 59","fp":"Pagamento de conta/boleto","p":26,"v":286.25},{"id":42,"n":42,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 27 de 59","fp":"Pagamento de conta/boleto","p":27,"v":286.25},{"id":43,"n":43,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 28 de 59","fp":"Pagamento de conta/boleto","p":28,"v":286.25},{"id":44,"n":44,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 29 de 59","fp":"Pagamento de conta/boleto","p":29,"v":286.25},{"id":45,"n":45,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 30 de 59","fp":"Pagamento de conta/boleto","p":30,"v":286.25},{"id":46,"n":46,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 31 de 59","fp":"Pagamento de conta/boleto","p":31,"v":286.25},{"id":47,"n":47,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 32 de 59","fp":"Pagamento de conta/boleto","p":32,"v":286.25},{"id":48,"n":48,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 33 de 59","fp":"Pagamento de conta/boleto","p":33,"v":286.25},{"id":49,"n":49,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 34 de 59","fp":"Pagamento de conta/boleto","p":34,"v":286.25},{"id":50,"n":50,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 35 de 59","fp":"Pagamento de conta/boleto","p":35,"v":286.25},{"id":51,"n":51,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 36 de 59","fp":"Pagamento de conta/boleto","p":36,"v":286.25},{"id":52,"n":52,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 37 de 59","fp":"Pagamento de conta/boleto","p":37,"v":286.25},{"id":53,"n":53,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 38 de 59","fp":"Pagamento de conta/boleto","p":38,"v":286.25},{"id":54,"n":54,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 39 de 59","fp":"Pagamento de conta/boleto","p":39,"v":286.25},{"id":55,"n":55,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 40 de 59","fp":"Pagamento de conta/boleto","p":40,"v":286.25},{"id":56,"n":56,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 41 de 59","fp":"Pagamento de conta/boleto","p":41,"v":286.25},{"id":57,"n":57,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 42 de 59","fp":"Pagamento de conta/boleto","p":42,"v":286.25},{"id":58,"n":58,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 43 de 59","fp":"Pagamento de conta/boleto","p":43,"v":286.25},{"id":59,"n":59,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 44 de 59","fp":"Pagamento de conta/boleto","p":44,"v":286.25},{"id":60,"n":60,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 45 de 59","fp":"Pagamento de conta/boleto","p":45,"v":286.25},{"id":61,"n":61,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 46 de 59","fp":"Pagamento de conta/boleto","p":46,"v":286.25},{"id":62,"n":62,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 47 de 59","fp":"Pagamento de conta/boleto","p":47,"v":286.25},{"id":63,"n":63,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 48 de 59","fp":"Pagamento de conta/boleto","p":48,"v":286.25},{"id":64,"n":64,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 49 de 59","fp":"Pagamento de conta/boleto","p":49,"v":286.25},{"id":65,"n":65,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 50 de 59","fp":"Pagamento de conta/boleto","p":50,"v":286.25},{"id":66,"n":66,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 51 de 59","fp":"Pagamento de conta/boleto","p":51,"v":286.25},{"id":67,"n":67,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 52 de 59","fp":"Pagamento de conta/boleto","p":52,"v":286.25},{"id":68,"n":68,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 53 de 59","fp":"Pagamento de conta/boleto","p":53,"v":286.25},{"id":69,"n":69,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 54 de 59","fp":"Pagamento de conta/boleto","p":54,"v":286.25},{"id":70,"n":70,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 55 de 59","fp":"Pagamento de conta/boleto","p":55,"v":286.25},{"id":71,"n":71,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 56 de 59","fp":"Pagamento de conta/boleto","p":56,"v":286.25},{"id":72,"n":72,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 57 de 59","fp":"Pagamento de conta/boleto","p":57,"v":286.25},{"id":73,"n":73,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 58 de 59","fp":"Pagamento de conta/boleto","p":58,"v":286.25},{"id":74,"n":74,"d":"2026-11-19","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 59 de 59","fp":"Pagamento de conta/boleto","p":59,"v":286.25},{"id":75,"n":null,"d":"2026-12-02","t":"Entrada","b":"Jorgina (filha)","x":"Pagamento de Matheus jotanunes","fp":"Transferência bancária","p":null,"v":2780.0},{"id":76,"n":75,"d":"2026-12-12","t":"Saída","b":"Barbara","x":"Pagamento do pedreiro","fp":"Pix","p":null,"v":600.0},{"id":77,"n":76,"d":"2026-12-12","t":"Saída","b":"Barbara","x":"Material de construção construmari","fp":"Pix","p":null,"v":61.5},{"id":78,"n":77,"d":"2026-12-12","t":"Saída","b":"Barbara","x":"Material de construção  primavera","fp":"Pix","p":null,"v":131.8},{"id":79,"n":78,"d":"2026-12-12","t":"Saída","b":"Barbara","x":"Casa e contrução material de construção","fp":"Pix","p":null,"v":226.62},{"id":80,"n":79,"d":"2026-12-12","t":"Saída","b":"Barbara","x":"Prime agropecuária ração de loro","fp":"Cartão","p":null,"v":8.0},{"id":81,"n":17,"d":"2026-12-14","t":"Saída","b":"Gerenaldo (tio)","x":"Receita Federal – parcela 2 de 59","fp":"Pagamento de conta/boleto","p":2,"v":286.25},{"id":82,"n":80,"d":"2026-12-14","t":"Saída","b":"Gerenaldo (tio)","x":"Pix para Estefânia filha","fp":"Pix","p":null,"v":1000.0}];
-const PARCELA=286.25, NPAR=59, KEY='contaCaixa.v2';
-const $=id=>document.getElementById(id);
-const h=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;k.forEach(x=>e.append(x));return e};
-const R=n=>Math.round(n*100)/100;
-const BRL=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const FD=s=>s.split('-').reverse().join('/');
-const MES=s=>s.slice(5,7)+'/'+s.slice(0,4);
-const clone=a=>a.map(o=>({...o}));
-let L,editId=null,delId=null,rstArmed=false;
-try{const s=JSON.parse(localStorage.getItem(KEY));L=Array.isArray(s)?s:null}catch(e){L=null}
-if(!L)L=clone(DATA);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
-const sum=fn=>R(L.filter(fn).reduce((a,o)=>a+o.v,0));
-const uniq=a=>[...new Set(a)];
-const row=(label,val,cls,extra)=>{const r=h('div','r'+(cls?' '+cls:''),h('span','',label),h('span','',val));if(extra)r.append(extra);return r};
+(function(){
+  var $ = function(s){return document.querySelector(s)};
+  var DEFAULT_CFG = {
+    dep:[{nome:'Gerenaldo (tio)',pct:25},{nome:'Barbara',pct:50},{nome:'Jorgina (filha)',pct:25}],
+    plano:{divida:1658580,n:59,valor:28625,benef:'Gerenaldo (tio)'}
+  };
+  /* Dados sincronizados com a planilha conta-caixa.xlsx (82 lançamentos, último em 14/12/2026) */
+  var SEED = [
+    {id:"l000",tipo:"entrada",date:"2026-10-06",benef:"Valor recebido",desc:"Valor inicial da conta caixa",forma:"",cents:20000000,seq:0},
+    {id:"l001",tipo:"saida",date:"2026-10-06",benef:"Gerenaldo (tio)",desc:"Receita Federal – 1ª parcela da junção da dívida de R$ 16.585,80 (59x de R$ 286,25)",forma:"Pagamento de conta/boleto",cents:422219,seq:1,parcela:1},
+    {id:"l002",tipo:"saida",date:"2026-10-06",benef:"Gerenaldo (tio)",desc:"Transferência para o tio",forma:"Pix",cents:300000,seq:2},
+    {id:"l003",tipo:"saida",date:"2026-10-06",benef:"Gerenaldo (tio)",desc:"Serviço de contabilidade Brasil",forma:"Pix",cents:30000,seq:3},
+    {id:"l004",tipo:"saida",date:"2026-10-06",benef:"Gerenaldo (tio)",desc:"Receita Federal – 2026",forma:"Pix",cents:866232,seq:4},
+    {id:"l005",tipo:"saida",date:"2026-10-06",benef:"Gerenaldo (tio)",desc:"Receita Federal – 2026",forma:"Pix",cents:54357,seq:5},
+    {id:"l006",tipo:"saida",date:"2026-10-08",benef:"Barbara",desc:"MATERIAL ELETRICO",forma:"Pix",cents:139102,seq:6},
+    {id:"l007",tipo:"saida",date:"2026-10-08",benef:"Barbara",desc:"ferrolho de janela",forma:"Cartão",cents:2400,seq:7},
+    {id:"l015",tipo:"saida",date:"2026-10-21",benef:"Barbara",desc:"material eletrico",forma:"Pix",cents:48655,seq:15},
+    {id:"l011",tipo:"saida",date:"2026-10-27",benef:"Barbara",desc:"Pagamento do eletricista: Fabio Araujo",forma:"Pix",cents:120000,seq:11},
+    {id:"l012",tipo:"saida",date:"2026-10-31",benef:"Barbara",desc:"Material para casa de vó, comprado em Contrumari",forma:"Pix",cents:16200,seq:12},
+    {id:"l013",tipo:"saida",date:"2026-10-31",benef:"Barbara",desc:"material para casa de vó, Construmix",forma:"Pix",cents:11650,seq:13},
+    {id:"l014",tipo:"saida",date:"2026-10-31",benef:"Barbara",desc:"material de construção construmari",forma:"Pix",cents:4700,seq:14},
+    {id:"l010",tipo:"saida",date:"2026-11-03",benef:"Barbara",desc:"Material casa de vó. Loja Contrumari Pojuca",forma:"Pix",cents:65700,seq:10},
+    {id:"l016",tipo:"saida",date:"2026-11-03",benef:"Barbara",desc:"material de construção Fabio Araujo Ferreira",forma:"Pix",cents:140000,seq:16},
+    {id:"l008",tipo:"saida",date:"2026-11-07",benef:"Barbara",desc:"Material para casa de dadinha: c1 porta, vanela, 2 fechadura de porta e ferolho. loja baratão da construção Catu",forma:"Pix",cents:174500,seq:8},
+    {id:"l009",tipo:"saida",date:"2026-11-07",benef:"Barbara",desc:"pagamento do pedreiro",forma:"Pix",cents:40000,seq:9},
+    {id:"l018",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 3 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:18,parcela:3},
+    {id:"l019",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 4 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:19,parcela:4},
+    {id:"l020",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 5 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:20,parcela:5},
+    {id:"l021",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 6 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:21,parcela:6},
+    {id:"l022",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 7 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:22,parcela:7},
+    {id:"l023",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 8 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:23,parcela:8},
+    {id:"l024",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 9 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:24,parcela:9},
+    {id:"l025",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 10 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:25,parcela:10},
+    {id:"l026",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 11 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:26,parcela:11},
+    {id:"l027",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 12 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:27,parcela:12},
+    {id:"l028",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 13 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:28,parcela:13},
+    {id:"l029",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 14 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:29,parcela:14},
+    {id:"l030",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 15 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:30,parcela:15},
+    {id:"l031",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 16 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:31,parcela:16},
+    {id:"l032",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 17 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:32,parcela:17},
+    {id:"l033",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 18 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:33,parcela:18},
+    {id:"l034",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 19 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:34,parcela:19},
+    {id:"l035",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 20 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:35,parcela:20},
+    {id:"l036",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 21 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:36,parcela:21},
+    {id:"l037",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 22 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:37,parcela:22},
+    {id:"l038",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 23 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:38,parcela:23},
+    {id:"l039",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 24 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:39,parcela:24},
+    {id:"l040",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 25 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:40,parcela:25},
+    {id:"l041",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 26 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:41,parcela:26},
+    {id:"l042",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 27 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:42,parcela:27},
+    {id:"l043",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 28 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:43,parcela:28},
+    {id:"l044",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 29 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:44,parcela:29},
+    {id:"l045",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 30 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:45,parcela:30},
+    {id:"l046",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 31 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:46,parcela:31},
+    {id:"l047",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 32 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:47,parcela:32},
+    {id:"l048",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 33 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:48,parcela:33},
+    {id:"l049",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 34 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:49,parcela:34},
+    {id:"l050",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 35 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:50,parcela:35},
+    {id:"l051",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 36 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:51,parcela:36},
+    {id:"l052",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 37 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:52,parcela:37},
+    {id:"l053",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 38 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:53,parcela:38},
+    {id:"l054",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 39 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:54,parcela:39},
+    {id:"l055",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 40 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:55,parcela:40},
+    {id:"l056",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 41 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:56,parcela:41},
+    {id:"l057",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 42 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:57,parcela:42},
+    {id:"l058",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 43 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:58,parcela:43},
+    {id:"l059",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 44 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:59,parcela:44},
+    {id:"l060",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 45 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:60,parcela:45},
+    {id:"l061",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 46 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:61,parcela:46},
+    {id:"l062",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 47 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:62,parcela:47},
+    {id:"l063",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 48 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:63,parcela:48},
+    {id:"l064",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 49 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:64,parcela:49},
+    {id:"l065",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 50 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:65,parcela:50},
+    {id:"l066",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 51 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:66,parcela:51},
+    {id:"l067",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 52 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:67,parcela:52},
+    {id:"l068",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 53 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:68,parcela:53},
+    {id:"l069",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 54 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:69,parcela:54},
+    {id:"l070",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 55 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:70,parcela:55},
+    {id:"l071",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 56 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:71,parcela:56},
+    {id:"l072",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 57 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:72,parcela:57},
+    {id:"l073",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 58 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:73,parcela:58},
+    {id:"l074",tipo:"saida",date:"2026-11-19",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 59 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:74,parcela:59},
+    {id:"l081",tipo:"entrada",date:"2026-12-02",benef:"Jorgina (filha)",desc:"Pagamento de Matheus jotanunes",forma:"Transferência bancária",cents:278000,seq:0},
+    {id:"l075",tipo:"saida",date:"2026-12-12",benef:"Barbara",desc:"Pagamento do pedreiro",forma:"Pix",cents:60000,seq:75},
+    {id:"l076",tipo:"saida",date:"2026-12-12",benef:"Barbara",desc:"Material de construção construmari",forma:"Pix",cents:6150,seq:76},
+    {id:"l077",tipo:"saida",date:"2026-12-12",benef:"Barbara",desc:"Material de construção  primavera",forma:"Pix",cents:13180,seq:77},
+    {id:"l078",tipo:"saida",date:"2026-12-12",benef:"Barbara",desc:"Casa e contrução material de construção",forma:"Pix",cents:22662,seq:78},
+    {id:"l079",tipo:"saida",date:"2026-12-12",benef:"Barbara",desc:"Prime agropecuária ração de loro",forma:"Cartão",cents:800,seq:79},
+    {id:"l017",tipo:"saida",date:"2026-12-14",benef:"Gerenaldo (tio)",desc:"Receita Federal – parcela 2 de 59",forma:"Pagamento de conta/boleto",cents:28625,seq:17,parcela:2},
+    {id:"l080",tipo:"saida",date:"2026-12-14",benef:"Gerenaldo (tio)",desc:"Pix para Estefânia filha",forma:"Pix",cents:100000,seq:80}
+  ];
+  var TODOS='__todos';
+  var FORMAS = ['Pix','Pagamento de conta/boleto','Cartão','Transferência bancária','TED','Dinheiro'];
+  var brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+  var money = function(c){return brl.format(c/100)};
+  var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var brDate = function(d){return d?d.split('-').reverse().join('/'):''};
+  var today = function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  function parseMoney(s){
+    s=String(s||'').replace(/[R$\s]/g,'');
+    if(!s) return NaN;
+    if(s.indexOf(',')>-1) s=s.replace(/\./g,'').replace(',','.');
+    var n=Number(s);
+    return isFinite(n)?Math.round(n*100):NaN;
+  }
+  function parseNum(s){
+    s=String(s||'').replace('%','').replace(/\s/g,'').replace(',','.');
+    var n=Number(s);
+    return s!==''&&isFinite(n)?n:NaN;
+  }
+  var pctFmt = function(p,d){return p.toLocaleString('pt-BR',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d})+'%'};
 
-function kpi(box,items){box.textContent='';items.forEach(([l,v,c])=>{const k=h('div','k'+(c?' '+c:''),h('small','',l),h('b','',v));box.append(k)})}
+  var rows=[], cfgRaw=null, ready=false, canWrite=true, store=null;
+  var ui={editing:null,del:null,q:'',benef:'',forma:'',from:'',to:'',tab:'lanc',editPct:false,bulk:null};
+  var toastTimer=null;
 
-function renderTop(){
- const ent=sum(o=>o.t==='Entrada'),sai=sum(o=>o.t==='Saída'),saldo=R(ent-sai);
- const pagas=pagasSet().size,ult=L.length?L.map(o=>o.d).sort().pop():'';
- kpi($('k1'),[['Saldo atual',BRL(saldo),'big'],['Valor recebido',BRL(ent)],['Total gasto',BRL(sai)],['% do recebido já gasto',(ent?sai/ent*100:0).toFixed(1).replace('.',',')+'%']]);
- kpi($('k2'),[['Último lançamento',ult?FD(ult):'-'],['Nº de lançamentos',String(L.length)],['Parcelas da dívida pagas',pagas+' de '+NPAR],['Situação da dívida',pagas>=NPAR?'Dívida quitada':'Em andamento']]);
- return {ent,sai};
-}
-function pagasSet(){return new Set(L.filter(o=>o.t==='Saída'&&o.p).map(o=>o.p))}
+  function cfg(){return cfgRaw&&cfgRaw.dep&&cfgRaw.plano?cfgRaw:DEFAULT_CFG}
 
-function renderResumo(tot){
- const nomes=uniq(L.map(o=>o.b));
- const pp=$('pp');pp.textContent='';pp.append(h('div','r t',h('span','','Pessoa'),h('span','','Entradas / Saídas')));
- let se=0,ss=0;
- nomes.forEach(n=>{const e=sum(o=>o.b===n&&o.t==='Entrada'),s=sum(o=>o.b===n&&o.t==='Saída');se+=e;ss+=s;
-  pp.append(row(n,(e?'+ '+BRL(e)+'  ':'')+(s?'− '+BRL(s):''),''))});
- const formas=uniq(L.filter(o=>o.t==='Saída').map(o=>o.fp||'Não informado'));
- const pf=$('pf');pf.textContent='';
- formas.map(f=>[f,sum(o=>o.t==='Saída'&&(o.fp||'Não informado')===f)]).sort((a,b)=>b[1]-a[1]).forEach(([f,v])=>{
-  const pct=tot.sai?v/tot.sai*100:0;pf.append(row(f,BRL(v)+' ('+pct.toFixed(1).replace('.',',')+'%)',''))});
- const meses=uniq(L.map(o=>o.d.slice(0,7))).sort();
- const mx=Math.max(1,...meses.map(m=>sum(o=>o.d.startsWith(m)&&o.t==='Saída')));
- const pm=$('pm');pm.textContent='';
- let me=0,ms=0;
- meses.forEach(m=>{const e=sum(o=>o.d.startsWith(m)&&o.t==='Entrada'),s=sum(o=>o.d.startsWith(m)&&o.t==='Saída');me+=e;ms+=s;
-  const bar=h('div','bar');bar.style.width=(s/mx*100)+'%';bar.style.background='var(--neg)';
-  const li=h('div','li',h('div','r',h('span','t',MES(m+'-01')),h('span','',(e?'+ '+BRL(e)+'  ':'')+'− '+BRL(s))),bar);
-  pm.append(li)});
- const okP=R(se-tot.ent)===0&&R(ss-tot.sai)===0, okM=R(me-tot.ent)===0&&R(ms-tot.sai)===0;
- const chk=$('chk');chk.textContent=okP&&okM?'✔ Conferido: os totais por pessoa e por mês batem com o saldo.':'⚠ Os totais por pessoa ou por mês não batem com o total geral. Revise os lançamentos.';
- chk.className=okP&&okM?'ok':'bad';
-}
+  function toast(msg){
+    var t=$('#toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('on')},3200);
+  }
 
-function renderListas(){
- const fill=(id,arr)=>{const d=$(id);d.textContent='';arr.forEach(v=>{const o=document.createElement('option');o.value=v;d.append(o)})};
- fill('dl-b',uniq(L.map(o=>o.b)));fill('dl-f',uniq(L.map(o=>o.fp).filter(Boolean)));
-}
+  /* armazenamento */
+  function makeLocal(){
+    var KEY='conta-caixa-v4', KC='conta-caixa-v4-cfg', list=[], cb=function(){}, cbc=function(){}, cf=null;
+    var fresh=function(){return SEED.map(function(r){return Object.assign({},r)})};
+    try{var raw=localStorage.getItem(KEY); list=raw===null?fresh():JSON.parse(raw)}catch(e){list=fresh()}
+    try{cf=JSON.parse(localStorage.getItem(KC)||'null')}catch(e){cf=null}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){} cb(list.slice())}
+    return {
+      local:true,
+      start:function(f){cb=f;cb(list.slice())},
+      startCfg:function(f){cbc=f;cbc(cf)},
+      put:function(id,obj){var rec=Object.assign({},obj,{id:id});var i=list.findIndex(function(r){return r.id===id});if(i>=0)list[i]=rec;else list.push(rec);save();return Promise.resolve()},
+      del:function(id){list=list.filter(function(r){return r.id!==id});save();return Promise.resolve()},
+      putCfg:function(obj){cf=obj;try{localStorage.setItem(KC,JSON.stringify(cf))}catch(e){} cbc(cf);return Promise.resolve()},
+      newId:function(){return 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+    };
+  }
+  function makeDb(db){
+    var col=db.collection('lancamentos'), cdoc=db.doc('config/geral');
+    return {
+      local:false,
+      start:function(f,err){col.onSnapshot(function(s){f(s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})}))},err)},
+      startCfg:function(f){cdoc.onSnapshot(function(s){f(s.exists?s.data():null)},function(){})},
+      put:function(id,obj){return col.doc(id).set(obj)},
+      del:function(id){return col.doc(id).delete()},
+      putCfg:function(obj){return cdoc.set(obj)},
+      newId:function(){return col.doc().id}
+    };
+  }
 
-function renderLanc(){
- const q=$('q').value.trim().toLowerCase(),ty=$('ft2').value;
- const box=$('ls');box.textContent='';
- const arr=L.filter(o=>(!ty||o.t===ty)&&(!q||(o.x+' '+o.b).toLowerCase().includes(q))).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.id-a.id);
- if(!arr.length)box.append(h('div','li m','Nenhum lançamento encontrado.'));
- arr.forEach(o=>{
-  const ent=o.t==='Entrada';
-  const top=h('div','r',h('span','',o.x),h('span',ent?'pos':'neg',(ent?'+ ':'− ')+BRL(o.v)));
-  const meta=h('div','m',[FD(o.d),o.b,o.fp,o.p?'parcela '+o.p:''].filter(Boolean).join(' • '));
-  const e=h('button','', 'Editar'),d=h('button','',delId===o.id?'Confirmar exclusão':'Excluir');
-  e.onclick=()=>startEdit(o);
-  d.onclick=()=>{if(delId===o.id){L=L.filter(i=>i.id!==o.id);if(editId===o.id)resetForm();delId=null;save();renderAll()}else{delId=o.id;renderLanc()}};
-  box.append(h('div','li',top,meta,e,d));
- });
-}
+  /* cálculos */
+  function parcelaMap(){
+    var m={};
+    rows.forEach(function(r){ if(r.tipo!=='entrada'&&r.parcela){ if(!m[r.parcela]) m[r.parcela]=r; } });
+    return m;
+  }
+  function calc(){
+    var c=cfg(), ent=0, sai=0, nSai=0;
+    rows.forEach(function(r){ if(r.tipo==='entrada') ent+=r.cents; else {sai+=r.cents;nSai++} });
+    var pm=parcelaMap(), pagas=Object.keys(pm).length;
+    var abertas=Math.max(0,c.plano.n-pagas);
+    var reservado=abertas*c.plano.valor;
+    var nomes=c.dep.map(function(d){return d.nome});
+    var comum=0; rows.forEach(function(r){ if(r.tipo==='entrada'&&nomes.indexOf(r.benef)<0) comum+=r.cents });
+    var deps=c.dep.map(function(d){
+      var direto=0; rows.forEach(function(r){ if(r.tipo==='entrada'&&r.benef===d.nome) direto+=r.cents });
+      var share=Math.round(comum*d.pct/100), parte=share+direto;
+      var gastos=0;
+      rows.forEach(function(r){ if(r.tipo!=='entrada'&&r.benef===d.nome) gastos+=r.cents });
+      var res=d.nome===c.plano.benef?reservado:0;
+      return {nome:d.nome,pct:d.pct,parte:parte,share:share,direto:direto,gastos:gastos,res:res,livre:parte-gastos-res};
+    });
+    return {ent:ent,sai:sai,nSai:nSai,saldo:ent-sai,pct:ent>0?sai/ent*100:0,pm:pm,pagas:pagas,abertas:abertas,reservado:reservado,deps:deps,pctSum:c.dep.reduce(function(a,d){return a+d.pct},0)};
+  }
 
-function renderParcelas(){
- const pg=new Map();
- L.filter(o=>o.t==='Saída'&&o.p).forEach(o=>{if(!pg.has(o.p))pg.set(o.p,{d:o.d,v:0});pg.get(o.p).v=R(pg.get(o.p).v+o.v)});
- const pagas=pg.size,pend=NPAR-[...pg.keys()].filter(n=>n<=NPAR).length;
- const pago=R([...pg.values()].reduce((a,x)=>a+x.v,0));
- kpi($('pk'),[['Total de parcelas',String(NPAR)],['Parcelas pagas',String(NPAR-pend)],['Parcelas pendentes',String(pend)],['Valor já pago',BRL(pago)],['A pagar (previsto)',BRL(R(pend*PARCELA))],['Situação',pend===0?'Dívida quitada':'Em andamento']]);
- const tb=$('pt');tb.textContent='';
- for(let n=1;n<=NPAR;n++){
-  const x=pg.get(n),tr=h('tr','');
-  const dif=x?R(x.v-PARCELA):0;
-  [String(n),BRL(PARCELA),x?'Paga':'Pendente',x?FD(x.d):'',x?BRL(x.v):'',x?(dif===0?'-':BRL(dif)):''].forEach((t,i)=>{
-   const td=h('td','',t);if(i===2)td.className=x?'pos t':'neg t';if(i===5&&dif>0)td.className='neg';tr.append(td)});
-  tb.append(tr);
- }
-}
+  /* renderização */
+  function renderHero(t){
+    $('#saldo').textContent=money(t.saldo);
+    $('#s-ent').textContent=money(t.ent);
+    $('#s-sai').textContent=money(t.sai);
+    $('#s-res').textContent=money(t.reservado);
+    $('#s-livre').textContent=money(t.saldo-t.reservado);
+    var f=$('#fill');
+    f.style.width=Math.min(100,t.pct)+'%';
+    f.className='fill'+(t.pct>=90?' bad':t.pct>=75?' warn':'');
+    $('#track').setAttribute('aria-valuenow',String(Math.round(Math.min(100,t.pct))));
+    $('#pct').textContent=t.ent>0?pctFmt(t.pct):'—';
+    $('#cap-r').textContent=t.ent>0?(money(t.sai)+' de '+money(t.ent)):'Registre uma entrada para acompanhar o saldo';
+  }
 
-function startEdit(o){
- editId=o.id;const f=$('f');
- f.t.value=o.t;f.d.value=o.d;f.v.value=o.v;f.p.value=o.p||'';f.b.value=o.b;f.fp.value=o.fp||'';f.x.value=o.x;
- $('ok').textContent='Salvar alterações';$('ft').textContent='Editar lançamento';$('cancel').hidden=false;$('msg').textContent='';
- $('ft').scrollIntoView({behavior:'smooth'});
-}
-function resetForm(){editId=null;$('f').reset();$('ok').textContent='Adicionar lançamento';$('ft').textContent='Novo lançamento';$('cancel').hidden=true;$('msg').textContent=''}
-$('cancel').onclick=resetForm;
-$('f').onsubmit=ev=>{
- ev.preventDefault();const f=$('f');
- const o={t:f.t.value,d:f.d.value,v:R(parseFloat(f.v.value)),b:f.b.value.trim(),fp:f.fp.value.trim()||null,x:f.x.value.trim(),p:f.p.value?parseInt(f.p.value,10):null};
- if(!o.d||!(o.v>0)||!o.b||!o.x){$('msg').textContent='Preencha data, valor, beneficiário e descrição.';return}
- if(o.p&&o.t==='Saída'&&L.some(i=>i.t==='Saída'&&i.p===o.p&&i.id!==editId)){$('msg').textContent='A parcela '+o.p+' já está lançada como paga.';return}
- if(editId!==null){const i=L.findIndex(a=>a.id===editId);L[i]={...L[i],...o}}
- else L.push({...o,id:Math.max(0,...L.map(a=>a.id))+1,n:null});
- save();resetForm();renderAll();
-};
-$('q').oninput=renderLanc;$('ft2').onchange=renderLanc;
+  function renderDeps(t){
+    $('#cards').innerHTML=t.deps.map(function(d){
+      var used=d.parte>0?(d.gastos+d.res)/d.parte*100:0;
+      var cls=used>=100?'bad':used>=75?'warn':'';
+      return '<button class="dcard" type="button" data-nome="'+esc(d.nome)+'" aria-pressed="'+(ui.benef===d.nome)+'">'
+        +'<span class="d-head"><span class="d-name">'+esc(d.nome)+'</span><span class="d-pct">'+esc(pctFmt(d.pct,d.pct%1?2:0))+'</span></span>'
+        +'<span class="d-label">Saldo livre</span>'
+        +'<span class="d-livre'+(d.livre<0?' neg':'')+'">'+esc(money(d.livre))+'</span>'
+        +'<span class="g-bar" aria-hidden="true"><i class="'+cls+'" style="width:'+Math.max(0,Math.min(100,used))+'%"></i></span>'
+        +'<span class="d-lines">'
+          +'<span class="d-line"><span>Parte</span><span class="v">'+esc(money(d.share))+'</span></span>'
+          +(d.direto>0?'<span class="d-line"><span>Entradas diretas</span><span class="v">'+esc(money(d.direto))+'</span></span>':'')
+          +'<span class="d-line"><span>Gastos pagos</span><span class="v">'+esc(money(d.gastos))+'</span></span>'
+          +(d.res>0?'<span class="d-line"><span>Parcelas reservadas</span><span class="v">'+esc(money(d.res))+'</span></span>':'')
+        +'</span></button>';
+    }).join('');
+    var sum=function(k){return t.deps.reduce(function(a,d){return a+d[k]},0)};
+    var warn=Math.abs(t.pctSum-100)>0.001;
+    $('#deps-total').innerHTML='<span>Total das partes <b>'+esc(money(sum('parte')))+'</b></span>'
+      +'<span>Gastos pagos <b>'+esc(money(sum('gastos')))+'</b></span>'
+      +'<span>Parcelas reservadas <b>'+esc(money(sum('res')))+'</b></span>'
+      +'<span>Saldo livre <b>'+esc(money(sum('livre')))+'</b></span>'
+      +(warn?'<span class="bad">Os percentuais somam '+esc(pctFmt(t.pctSum,2))+', e não 100%. Ajuste os percentuais.</span>':'');
+  }
 
-$('exp').onclick=()=>{
- const esc=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
- const lines=[['Nº','Data','Tipo','Beneficiário','Descrição','Forma de pagamento','Parcela','Valor (R$)'].map(esc).join(';')];
- [...L].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id).forEach(o=>lines.push([o.n,FD(o.d),o.t,o.b,o.x,o.fp,o.p,o.v.toFixed(2).replace('.',',')].map(esc).join(';')));
- const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='conta-caixa.csv';document.body.append(a);a.click();a.remove();
-};
-$('rst').onclick=()=>{
- if(!rstArmed){rstArmed=true;$('rst').textContent='Confirmar: apagar alterações e restaurar';return}
- rstArmed=false;$('rst').textContent='Restaurar dados originais';L=clone(DATA);save();resetForm();renderAll();
-};
+  function uniq(arr){var s={};return arr.filter(function(x){if(!x||s[x])return false;s[x]=1;return true})}
+  function fillSelect(el,first,values,cur){
+    el.innerHTML='<option value="">'+esc(first)+'</option>'+values.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>'}).join('');
+    el.value=values.indexOf(cur)>-1?cur:'';
+    return el.value;
+  }
+  function filtered(){
+    var q=ui.q.trim().toLowerCase();
+    return rows.filter(function(r){
+      if(ui.benef&&r.benef!==ui.benef) return false;
+      if(ui.forma&&r.forma!==ui.forma) return false;
+      if(ui.from&&r.date<ui.from) return false;
+      if(ui.to&&r.date>ui.to) return false;
+      if(q&&((r.benef||'')+' '+(r.desc||'')).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    }).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.seq||0)-(a.seq||0)});
+  }
+  function rowHtml(r,n){
+    var ent=r.tipo==='entrada', acts='';
+    if(canWrite){
+      acts = ui.del===r.id
+        ? '<button class="btn sm danger" data-act="del-ok" type="button">Confirmar</button><button class="btn sm" data-act="del-no" type="button">Voltar</button>'
+        : '<button class="btn sm" data-act="edit" type="button">Editar</button><button class="btn sm" data-act="del" type="button">Excluir</button>';
+    }
+    return '<div class="lrow" role="listitem" data-id="'+esc(r.id)+'">'
+      +'<div class="c-n">'+(ent?'':esc(r.seq))+'</div>'
+      +'<div class="c-date">'+esc(brDate(r.date))+'</div>'
+      +'<div class="c-who"><div class="who">'+(ent?'<span class="tag">Entrada</span>':'')+esc(r.benef)+(ent&&cfg().dep.every(function(d){return d.nome!==r.benef})?'<span class="muted"> · dividida entre todos</span>':'')+'</div>'
+        +((r.desc||r.parcela)?'<div class="desc">'+(r.parcela?'<span class="tag p">Parcela '+esc(r.parcela)+'/'+esc(cfg().plano.n)+'</span>':'')+esc(r.desc)+'</div>':'')+'</div>'
+      +'<div class="c-forma">'+(esc(r.forma)||'—')+'</div>'
+      +'<div class="c-val'+(ent?' in':'')+'">'+(ent?'+ ':'')+esc(money(r.cents))+'</div>'
+      +'<div class="c-act">'+acts+'</div>'
+      +'</div>';
+  }
+  function renderList(){
+    var depNames=cfg().dep.map(function(d){return d.nome});
+    var benefs=uniq(depNames.concat(rows.map(function(r){return r.benef})));
+    var formas=uniq(rows.map(function(r){return r.forma})).sort(function(a,b){return a.localeCompare(b,'pt-BR')});
+    ui.benef=fillSelect($('#fb'),'Todos os beneficiários',benefs,ui.benef);
+    ui.forma=fillSelect($('#ff'),'Todas as formas',formas,ui.forma);
+    $('#dl-forma').innerHTML=uniq(FORMAS.concat(formas)).map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+    if(!ready) return;
+    var items=filtered();
+    var sum=items.reduce(function(a,r){return a+(r.tipo==='entrada'?r.cents:-r.cents)},0);
+    $('#meta-n').textContent=items.length+' de '+rows.length+' lançamentos';
+    $('#meta-v').innerHTML='Resultado dos filtros: <strong>'+esc((sum>0?'+ ':sum<0?'− ':'')+money(Math.abs(sum)))+'</strong>';
+    var list=$('#list');
+    if(!rows.length) list.innerHTML='<div class="empty"><strong>Nenhum lançamento ainda</strong>Use o formulário para registrar a primeira entrada ou saída.</div>';
+    else if(!items.length) list.innerHTML='<div class="empty"><strong>Nada encontrado</strong>Ajuste a busca ou os filtros para ver outros lançamentos.</div>';
+    else list.innerHTML=items.map(rowHtml).join('');
+  }
 
-function renderAll(){const tot=renderTop();renderResumo(tot);renderListas();renderLanc();renderParcelas();$('rst').textContent=rstArmed?$('rst').textContent:'Restaurar dados originais'}
-function tab(n){[0,1,2].forEach(i=>{$('s'+i).hidden=i!==n;$('t'+i).className=i===n?'on':''});try{history.replaceState(null,'','#'+['resumo','lancamentos','parcelas'][n])}catch(e){}}
-[0,1,2].forEach(i=>$('t'+i).onclick=()=>tab(i));
-tab({'#lancamentos':1,'#parcelas':2}[location.hash]||0);
-renderAll();
+  function renderForma(){
+    var map={},total=0;
+    rows.forEach(function(r){ if(r.tipo==='entrada') return; var k=r.forma||'Não informado'; map[k]=(map[k]||0)+r.cents; total+=r.cents; });
+    var keys=Object.keys(map).sort(function(a,b){return map[b]-map[a]});
+    var el=$('#g-forma');
+    if(!keys.length){el.innerHTML='<li class="note">Sem saídas registradas.</li>';return}
+    var max=map[keys[0]];
+    el.innerHTML=keys.map(function(k){
+      return '<li><div class="g-top"><span class="g-name">'+esc(k)+'</span><span class="g-val">'+esc(money(map[k]))+'</span></div>'
+        +'<div class="g-bar t"><i style="width:'+(map[k]/max*100)+'%"></i></div>'
+        +'<div class="g-pct">'+pctFmt(map[k]/total*100)+' das saídas</div></li>';
+    }).join('');
+  }
+
+  function renderParcelas(t){
+    var p=cfg().plano, pm=t.pm;
+    var totalPago=0; Object.keys(pm).forEach(function(n){totalPago+=pm[n].cents});
+    $('#kpis').innerHTML=[
+      ['Valor da dívida',money(p.divida)],['Nº de parcelas',String(p.n)],['Valor da parcela',money(p.valor)],
+      ['Total pago até agora',money(totalPago)],['Parcelas pagas',String(t.pagas)],['Parcelas em aberto',String(t.abertas)],
+      ['Reservado para as abertas',money(t.reservado)]
+    ].map(function(k){return '<div class="kpi"><dt>'+esc(k[0])+'</dt><dd>'+esc(k[1])+'</dd></div>'}).join('');
+    var h='';
+    for(var n=1;n<=p.n;n++){
+      var r=pm[n];
+      h+='<tr><td class="mono">'+n+'</td><td class="num mono">'+esc(money(p.valor))+'</td>'
+        +'<td><span class="chip'+(r?' ok':'')+'">'+(r?'Paga':'Em aberto')+'</span></td>'
+        +'<td class="mono">'+(r?esc(brDate(r.date)):'—')+'</td>'
+        +'<td class="num mono">'+(r?esc(money(r.cents)):'—')+'</td>'
+        +'<td class="num">'+(!r&&canWrite?'<button class="btn sm" type="button" data-pay="'+n+'" aria-label="Registrar pagamento da parcela '+n+'">Registrar pagamento</button>':'')+'</td></tr>';
+    }
+    $('#parc-body').innerHTML=h;
+    renderBulk(t);
+  }
+
+  /* pagamento de todas as parcelas em lote */
+  function bulkLatest(){var best=0;rows.forEach(function(r){if(r.lote&&r.lote>best)best=r.lote});return best}
+  function renderBulk(t){
+    var acts=$('#parc-actions'), box=$('#bulk'), p=cfg().plano, latest=bulkLatest(), h='';
+    if(canWrite){
+      if(t.abertas>0) h+='<button class="btn sm" type="button" data-bulk="ask">Marcar todas como pagas</button>';
+      if(latest) h+='<button class="btn sm" type="button" data-bulk="undo-ask">Desfazer pagamento em lote</button>';
+    }
+    acts.innerHTML=h;
+    if(!canWrite||!ui.bulk||(ui.bulk==='pay'&&t.abertas<1)||(ui.bulk==='undo'&&!latest)){ui.bulk=null;box.hidden=true;box.innerHTML='';box.removeAttribute('data-k');return}
+    var key=ui.bulk+'|'+t.abertas+'|'+latest;
+    if(box.getAttribute('data-k')===key){box.hidden=false;return}
+    box.setAttribute('data-k',key);
+    if(ui.bulk==='pay'){
+      box.innerHTML='<p>Registrar as <b>'+t.abertas+'</b> parcelas em aberto como pagas? Serão criados <b>'+t.abertas+'</b> lançamentos de saída de <b>'+esc(money(p.valor))+'</b> para <b>'+esc(p.benef)+'</b>, num total de <b>'+esc(money(t.abertas*p.valor))+'</b>. O saldo restante diminui nesse valor, e as parcelas reservadas passam a R$ 0,00.</p>'
+        +'<div class="f"><label for="bulk-date">Data do pagamento</label><input id="bulk-date" type="date" value="'+today()+'"></div>'
+        +'<div class="actions"><button class="btn primary" type="button" data-bulk="pay-ok">Confirmar</button><button class="btn" type="button" data-bulk="no">Cancelar</button></div>';
+    } else {
+      var n=rows.filter(function(r){return r.lote===latest}).length;
+      box.innerHTML='<p>Apagar os <b>'+n+'</b> lançamentos criados no último pagamento em lote? As parcelas deles voltam a ficar em aberto.</p>'
+        +'<div class="actions"><button class="btn danger" type="button" data-bulk="undo-ok">Apagar lançamentos</button><button class="btn" type="button" data-bulk="no">Cancelar</button></div>';
+    }
+    box.hidden=false;
+  }
+
+  function renderAll(){
+    var t=calc();
+    renderHero(t); renderDeps(t); renderList(); renderForma(); renderParcelas(t); syncForm();
+    $('#btn-export').hidden=!(ready&&rows.length);
+    $('#btn-pct').hidden=!(ready&&canWrite);
+  }
+
+  /* formulário */
+  var form=$('#form');
+  function currentTipo(){return form.querySelector('input[name="tipo"]:checked').value}
+  function syncForm(){
+    var c=cfg(), isSai=currentTipo()==='saida';
+    $('#l-benef-sel').textContent=isSai?'Beneficiário':'Para quem é a entrada';
+    $('#f-desc').placeholder=isSai?'O que foi pago':'De onde veio o valor (opcional)';
+    var sel=$('#f-benef-sel'), cur=sel.value;
+    sel.innerHTML=(isSai?'<option value="">Selecione o beneficiário</option>':'<option value="">Selecione para quem é a entrada</option><option value="'+TODOS+'">Todos (dividir pelos percentuais)</option>')+c.dep.map(function(d){return '<option value="'+esc(d.nome)+'">'+esc(d.nome)+'</option>'}).join('');
+    sel.value=cur;
+    if(sel.selectedIndex<0) sel.selectedIndex=0;
+    var showP=isSai&&sel.value===c.plano.benef;
+    $('#w-parc').hidden=!showP;
+    var ps=$('#f-parc'), pcur=ps.value;
+    if(showP){
+      var used={};
+      rows.forEach(function(r){ if(r.parcela&&r.tipo!=='entrada'&&r.id!==ui.editing) used[r.parcela]=1 });
+      var opts='<option value="">Nenhuma</option>';
+      for(var n=1;n<=c.plano.n;n++) if(!used[n]) opts+='<option value="'+n+'">Parcela '+n+' de '+c.plano.n+'</option>';
+      ps.innerHTML=opts; ps.value=pcur;
+      if(ps.value!==pcur) ps.value='';
+    }
+  }
+  function setTipo(v){
+    var el=form.querySelector('input[name="tipo"][value="'+v+'"]'); if(el) el.checked=true;
+    syncForm();
+  }
+  function resetForm(){
+    ui.editing=null;
+    form.reset(); setTipo('saida');
+    $('#f-date').value=today();
+    $('#h-form').textContent='Novo lançamento';
+    $('#btn-save').textContent='Adicionar lançamento';
+    $('#btn-cancel').hidden=true;
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('input[name="tipo"]'),function(r){r.addEventListener('change',syncForm)});
+  $('#f-benef-sel').addEventListener('change',syncForm);
+  $('#f-parc').addEventListener('change',function(){
+    var n=$('#f-parc').value; if(!n) return;
+    if(!$('#f-valor').value.trim()) $('#f-valor').value=(cfg().plano.valor/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    if(!$('#f-desc').value.trim()) $('#f-desc').value='Receita Federal – parcela '+n+' de '+cfg().plano.n;
+  });
+  $('#btn-cancel').addEventListener('click',resetForm);
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!canWrite||!store) return;
+    var tipo=currentTipo(), isSai=tipo==='saida';
+    var cents=parseMoney($('#f-valor').value);
+    var selV=$('#f-benef-sel').value, benef=selV;
+    var date=$('#f-date').value;
+    if(!date){toast('Informe a data.');return}
+    if(!(cents>0)){toast('Informe um valor maior que zero, por exemplo 1.234,56.');$('#f-valor').focus();return}
+    if(!selV){toast(isSai?'Escolha o beneficiário.':'Escolha para quem é a entrada.');$('#f-benef-sel').focus();return}
+    var existing=ui.editing?rows.find(function(r){return r.id===ui.editing}):null;
+    if(!isSai){
+      if(selV&&selV!==TODOS) benef=selV;
+      else benef=(existing&&existing.tipo==='entrada'&&existing.benef&&cfg().dep.every(function(d){return d.nome!==existing.benef}))?existing.benef:'Valor recebido';
+    }
+    var seq=existing?existing.seq:rows.reduce(function(m,r){return Math.max(m,r.seq||0)},0)+1;
+    if(!existing&&!isSai) seq=0;
+    var obj={tipo:tipo,date:date,benef:benef,desc:$('#f-desc').value.trim(),forma:$('#f-forma').value.trim(),cents:cents,seq:seq};
+    var pv=(!$('#w-parc').hidden&&isSai)?Number($('#f-parc').value):0;
+    if(pv) obj.parcela=pv;
+    var id=existing?existing.id:store.newId();
+    var btn=$('#btn-save'); btn.disabled=true;
+    store.put(id,obj).then(function(){
+      toast(existing?'Alterações salvas.':'Lançamento adicionado.');
+      resetForm();
+    }).catch(function(){
+      toast('Não foi possível salvar. Confira sua permissão de edição e tente de novo.');
+    }).then(function(){btn.disabled=false});
+  });
+
+  function startEdit(r){
+    ui.editing=r.id;
+    setTipo(r.tipo);
+    $('#f-date').value=r.date;
+    $('#f-valor').value=(r.cents/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('#f-benef-sel').value=(r.tipo==='entrada'&&cfg().dep.every(function(d){return d.nome!==r.benef}))?TODOS:(r.benef||'');
+    syncForm();
+    if(r.parcela) $('#f-parc').value=String(r.parcela);
+    $('#f-forma').value=r.forma||''; $('#f-desc').value=r.desc||'';
+    $('#h-form').textContent='Editar lançamento';
+    $('#btn-save').textContent='Salvar alterações';
+    $('#btn-cancel').hidden=false;
+    $('#h-form').scrollIntoView({block:'nearest'});
+    $('#f-valor').focus();
+  }
+
+  $('#list').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-act]'); if(!b) return;
+    var row=b.closest('.lrow'); var id=row&&row.getAttribute('data-id');
+    var r=rows.find(function(x){return x.id===id}); if(!r) return;
+    var act=b.getAttribute('data-act');
+    if(act==='edit') startEdit(r);
+    else if(act==='del'){ui.del=id;renderList()}
+    else if(act==='del-no'){ui.del=null;renderList()}
+    else if(act==='del-ok'){
+      ui.del=null;
+      store.del(id).then(function(){ if(ui.editing===id) resetForm(); toast('Lançamento excluído.') })
+        .catch(function(){toast('Não foi possível excluir.')});
+    }
+  });
+
+  /* abas */
+  function setTab(t){
+    ui.tab=t;
+    ['lanc','parc'].forEach(function(k){
+      $('#tab-'+k).hidden=(k!==t);
+      $('#tab-b-'+k).setAttribute('aria-selected',String(k===t));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(b){
+    b.addEventListener('click',function(){setTab(b.getAttribute('data-tab'))});
+  });
+
+  /* cartões de dependente: filtram a lista */
+  $('#cards').addEventListener('click',function(e){
+    var b=e.target.closest('.dcard'); if(!b) return;
+    var nome=b.getAttribute('data-nome');
+    ui.benef=(ui.benef===nome)?'':nome;
+    setTab('lanc');
+    renderAll();
+    if(ui.benef) $('#h-list').scrollIntoView({block:'nearest'});
+  });
+
+  /* registrar pagamento de parcela */
+  $('#parc-body').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-pay]'); if(!b||!canWrite) return;
+    var n=b.getAttribute('data-pay'), c=cfg();
+    setTab('lanc'); resetForm();
+    $('#f-benef-sel').value=c.plano.benef; syncForm();
+    $('#f-parc').value=n;
+    $('#f-valor').value=(c.plano.valor/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('#f-forma').value='Pagamento de conta/boleto';
+    $('#f-desc').value='Receita Federal – parcela '+n+' de '+c.plano.n;
+    $('#h-form').scrollIntoView({block:'start'});
+    $('#f-date').focus();
+  });
+
+  /* pagar todas as parcelas / desfazer */
+  $('#tab-parc').addEventListener('click',function(e){
+    var b=e.target.closest('[data-bulk]'); if(!b||!canWrite||!store) return;
+    var a=b.getAttribute('data-bulk');
+    if(a==='ask'){ui.bulk='pay';renderAll()}
+    else if(a==='undo-ask'){ui.bulk='undo';renderAll()}
+    else if(a==='no'){ui.bulk=null;renderAll()}
+    else if(a==='pay-ok'){
+      var t=calc(), p=cfg().plano, date=$('#bulk-date').value;
+      if(!date){toast('Informe a data do pagamento.');return}
+      var abertas=[]; for(var n=1;n<=p.n;n++) if(!t.pm[n]) abertas.push(n);
+      if(!abertas.length){ui.bulk=null;renderAll();return}
+      var lote=Date.now(), seq0=rows.reduce(function(m,r){return Math.max(m,r.seq||0)},0)+1;
+      ui.bulk=null; b.disabled=true;
+      Promise.all(abertas.map(function(n,i){
+        return store.put(store.newId(),{tipo:'saida',date:date,benef:p.benef,desc:'Receita Federal – parcela '+n+' de '+p.n,forma:'Pagamento de conta/boleto',cents:p.valor,seq:seq0+i,parcela:n,lote:lote});
+      })).then(function(){toast(abertas.length+' parcelas registradas como pagas.')})
+        .catch(function(){toast('Não foi possível registrar todas as parcelas. Confira a lista e tente de novo.')})
+        .then(function(){renderAll()});
+    }
+    else if(a==='undo-ok'){
+      var L=bulkLatest(), alvo=rows.filter(function(r){return r.lote===L});
+      ui.bulk=null; b.disabled=true;
+      Promise.all(alvo.map(function(r){return store.del(r.id)}))
+        .then(function(){toast(alvo.length+' lançamentos apagados.')})
+        .catch(function(){toast('Não foi possível apagar todos os lançamentos.')})
+        .then(function(){renderAll()});
+    }
+  });
+
+  /* percentuais */
+  function openPct(){
+    ui.editPct=true;
+    var f=$('#pct-form');
+    f.innerHTML=cfg().dep.map(function(d,i){
+      return '<div class="f"><label for="pp'+i+'">'+esc(d.nome)+' (%)</label><input id="pp'+i+'" data-i="'+i+'" type="text" inputmode="decimal" value="'+esc(String(d.pct).replace('.',','))+'"></div>';
+    }).join('')
+    +'<div class="row"><span class="pct-sum" id="pct-sum"></span><button class="btn primary" type="submit">Salvar percentuais</button><button class="btn" id="pct-cancel" type="button">Cancelar</button></div>';
+    f.hidden=false;
+    updPctSum();
+    $('#pp0').focus();
+  }
+  function closePct(){ui.editPct=false;$('#pct-form').hidden=true}
+  function readPct(){return Array.prototype.map.call($('#pct-form').querySelectorAll('input[data-i]'),function(i){return parseNum(i.value)})}
+  function updPctSum(){
+    var v=readPct(), ok=v.every(function(x){return !isNaN(x)});
+    var s=v.reduce(function(a,x){return a+(isNaN(x)?0:x)},0);
+    $('#pct-sum').innerHTML='Soma: <b>'+esc(pctFmt(s,2))+'</b>'+(ok&&Math.abs(s-100)<0.001?'':' (precisa ser 100%)');
+  }
+  $('#btn-pct').addEventListener('click',function(){ if(ui.editPct) closePct(); else openPct() });
+  $('#pct-form').addEventListener('input',updPctSum);
+  $('#pct-form').addEventListener('click',function(e){ if(e.target.id==='pct-cancel') closePct() });
+  $('#pct-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!canWrite||!store) return;
+    var v=readPct();
+    if(v.some(function(x){return isNaN(x)||x<0||x>100})){toast('Use percentuais entre 0 e 100, por exemplo 25 ou 33,5.');return}
+    var s=v.reduce(function(a,x){return a+x},0);
+    if(Math.abs(s-100)>0.001){toast('Os percentuais precisam somar 100%. Agora somam '+pctFmt(s,2)+'.');return}
+    var c=cfg();
+    var next={dep:c.dep.map(function(d,i){return {nome:d.nome,pct:v[i]}}),plano:c.plano};
+    store.putCfg(next).then(function(){toast('Percentuais salvos.');closePct()})
+      .catch(function(){toast('Não foi possível salvar os percentuais.')});
+  });
+
+  /* filtros */
+  $('#q').addEventListener('input',function(e){ui.q=e.target.value;renderList()});
+  $('#fb').addEventListener('change',function(e){ui.benef=e.target.value;renderAll()});
+  $('#ff').addEventListener('change',function(e){ui.forma=e.target.value;renderList()});
+  $('#fd1').addEventListener('change',function(e){ui.from=e.target.value;renderList()});
+  $('#fd2').addEventListener('change',function(e){ui.to=e.target.value;renderList()});
+
+  /* exportar */
+  $('#btn-export').addEventListener('click',function(){
+    var q=function(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"'};
+    var sorted=rows.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.seq||0)-(b.seq||0)});
+    var lines=[['Nº','Data','Tipo','Beneficiário','Descrição','Forma de pagamento','Parcela','Valor (R$)'].map(q).join(';')];
+    sorted.forEach(function(r){
+      lines.push([r.tipo==='entrada'?'':r.seq,brDate(r.date),r.tipo==='entrada'?'Entrada':'Saída',r.benef,r.desc,r.forma,r.parcela||'',(r.cents/100).toFixed(2).replace('.',',')].map(q).join(';'));
+    });
+    var data='\uFEFF'+lines.join('\r\n');
+    try {
+      const blob = new Blob(
+        [data],
+        { type: 'text/csv;charset=utf-8;' }
+      );
+
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'conta-caixa.csv';
+
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      URL.revokeObjectURL(url);
+
+      toast('Arquivo exportado com sucesso.');
+    } catch (err) {
+      console.error(err);
+      toast('Erro ao exportar arquivo.');
+    }
+  });
+
+  /* início */
+  resetForm();
+  function onRows(list){ rows=list.filter(function(r){return r&&typeof r.cents==='number'}); ready=true; renderAll(); }
+  function onCfg(c){ cfgRaw=c; renderAll(); }
+  function onErr(){
+    ready=true; renderAll();
+    var b=$('#banner'); b.hidden=false; b.textContent='Não foi possível carregar os lançamentos salvos. Recarregue a página para tentar de novo.';
+  }
+  (function init(){
+    var c=window.claude;
+    var pDb=c&&c.use?c.use('db').catch(function(){return null}):Promise.resolve(null);
+    var pUser=c&&c.use?c.use('user').catch(function(){return null}):Promise.resolve(null);
+    Promise.all([pDb,pUser]).then(function(res){
+      var db=res[0],user=res[1];
+      if(user&&user.can){ try{ Promise.resolve(user.can('data.write')).then(function(w){ if(w===false){canWrite=false;$('#form').hidden=true;$('#ro').hidden=false;renderAll()} }) }catch(e){} }
+      store=db?makeDb(db):makeLocal();
+      store.startCfg(onCfg);
+      store.start(onRows,onErr);
+    });
+  })();
+})();
 </script>
 </body>
 </html>
